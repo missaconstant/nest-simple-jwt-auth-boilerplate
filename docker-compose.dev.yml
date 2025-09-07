@@ -1,0 +1,25 @@
+version: "3.9"
+
+name: sales-saas
+
+services:
+  api:
+    container_name: sales-api-dev
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app
+    command: sh -c "npm run start:dev"
+    ports:
+      - "3251:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+    volumes:
+      - ./:/app
+      - /app/node_modules
+    networks:
+      - sales_saas_network
+
+networks:
+  sales_saas_network:

@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "mysql"
+    url      = env("DATABASE_URL")
+}
+
+model Company {
+	id 			Int @id @default(autoincrement())
+	name 		String
+	email 		String?
+	phoneNumber String?
+	countryCode Int?
+	city 		String?
+	state 		String?
+	street 		String?
+	active 		Boolean @default(true)
+	deleted 	Boolean @default(false)
+
+	users 		User[]
+}
+
+model User {
+    id        	Int      @id @default(autoincrement())
+    email     	String   @unique
+	phoneNumber	String?
+    name      	String
+    createdAt 	DateTime @default(now())
+    updatedAt 	DateTime @updatedAt
+    active    	Boolean  @default(false)
+    deleted   	Boolean  @default(false)
+
+    otpCodes 	OtpCode[]
+
+	companyId	Int
+	company		Company @relation(fields: [companyId], references: [id])
+
+	role		UserRolesEnum @default(USER)
+}
+
+model OtpCode {
+    id        	Int      @id @default(autoincrement())
+    token     	String
+    createdAt 	DateTime @default(now())
+    active    	Boolean  @default(false)
+    deleted   	Boolean  @default(false)
+
+    userId 		Int
+    user   		User @relation(fields: [userId], references: [id])
+}
+
+
+enum UserRolesEnum {
+	ADMIN
+	MANAGER
+	USER
+}
